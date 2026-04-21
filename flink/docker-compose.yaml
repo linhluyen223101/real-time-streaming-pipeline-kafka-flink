@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  flink-jobmanager:
+    image: flink:latest
+    container_name: flink_jobmanager
+    ports:
+      - "8081:8081"
+    # Chỉ khởi động JobManager, không tự chạy code
+    command: jobmanager
+    volumes:
+      - ./flink_app:/opt/flink/usrlib
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+    networks:
+      - kafka_network
+
+  flink-taskmanager:
+    image: flink:latest
+    container_name: flink_taskmanager
+    depends_on:
+      - flink-jobmanager
+    command: taskmanager
+    volumes:
+      - ./flink_app:/opt/flink/usrlib
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 2
+    networks:
+      - kafka_network
+
+networks:
+  kafka_network:
+    external: true
+    name: kafka_default
